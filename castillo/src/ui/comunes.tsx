@@ -109,7 +109,7 @@ function IconoPalo({ palo, color }: { palo: Palo; color: string }) {
 }
 
 /** La carta del jugador: tapada hasta que se la mantiene presionada. */
-export function Naipe({ rol, numeroNoche, onVista, extra, descripcion }: { rol: RolId; numeroNoche: number; onVista?: () => void; extra?: string; descripcion?: string }) {
+export function Naipe({ rol, numeroNoche, onVista, objetivos, descripcion }: { rol: RolId; numeroNoche: number; onVista?: () => void; objetivos?: string[]; descripcion?: string }) {
   const [visible, setVisible] = useState(false);
   const def = ROLES[rol];
   const tinta = TINTA_PALO[def.palo];
@@ -172,7 +172,16 @@ export function Naipe({ rol, numeroNoche, onVista, extra, descripcion }: { rol: 
           <BandaBando rol={rol} />
           <div style={{ width: 120, height: 1, background: '#8c6a3e' }} />
           <div style={{ fontSize: 'clamp(13px, 3.8vw, 15px)', color: '#4a3a2c', maxWidth: '78%', textAlign: 'center', lineHeight: 1.4 }}>{descripcion ?? def.descripcion}</div>
-          {extra && <div style={{ fontSize: 14, fontWeight: 700, color: tinta, maxWidth: 260, textAlign: 'center' }}>{extra}</div>}
+          {objetivos && objetivos.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, maxWidth: '86%' }}>
+              <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: tinta }}>Tus objetivos</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+                {objetivos.map((o) => (
+                  <span key={o} style={{ padding: '4px 12px', border: `2px solid ${tinta}`, borderRadius: 999, color: tinta, fontWeight: 800, fontSize: 'clamp(17px, 5.2vw, 22px)' }}>{o}</span>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="sello">
             {numeroNoche > 0 ? (
               <>

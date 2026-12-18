@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { Jugador, Partida } from '../engine/tipos';
 import { Naipe, descripcionDe, nombre } from './comunes';
 
-export const extraCarta = (e: Partida, j: Jugador) =>
-  j.rol === 'CAZARRECOMPENSAS' ? `Tus objetivos: ${j.objetivos.map((o) => nombre(e, o)).join(', ')}` : undefined;
+export const objetivosCarta = (e: Partida, j: Jugador) =>
+  j.rol === 'CAZARRECOMPENSAS' ? j.objetivos.map((o) => nombre(e, o)) : undefined;
 
 /** Ronda de "pasá el celular": cada jugador ve su carta y su número de noche. */
 export function Revelacion({ e, onEmpezarNoche }: { e: Partida; onEmpezarNoche: () => void }) {
@@ -30,7 +30,7 @@ export function Revelacion({ e, onEmpezarNoche }: { e: Partida; onEmpezarNoche: 
               <div style={{ fontFamily: 'Cinzel, serif', fontWeight: 700 }}>Castillo en Llamas</div>
               <div className="suave chico">{actual.nombre}</div>
             </div>
-            <Naipe rol={actual.rol} numeroNoche={actual.numeroNoche} descripcion={descripcionDe(e, actual.rol)} extra={extraCarta(e, actual)} onVista={() => setVistos((v) => (v.includes(actual.id) ? v : [...v, actual.id]))} />
+            <Naipe rol={actual.rol} numeroNoche={actual.numeroNoche} descripcion={descripcionDe(e, actual.rol)} objetivos={objetivosCarta(e, actual)} onVista={() => setVistos((v) => (v.includes(actual.id) ? v : [...v, actual.id]))} />
             <button
               className="btn claro"
               onClick={() => {
