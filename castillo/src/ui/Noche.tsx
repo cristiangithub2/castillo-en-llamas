@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { ROLES, cartaDe } from '../engine/roles';
 import { conteoSenalamientos, resultadoAsesinos } from '../engine/motor';
 import { asesinosVivos, jug, tareaDe, vivos, type Tarea } from '../engine/consultas';
-import type { Accion, Jugador, Partida } from '../engine/tipos';
-import { COLOR_PALO, GrillaJugadores, nombre, textoInfo } from './comunes';
+import type { Accion, Info, Jugador, Partida } from '../engine/tipos';
+import { COLOR_PALO, GrillaJugadores, nombre } from './comunes';
 
 type Props = { e: Partida; d: (a: Accion) => void };
 
@@ -151,19 +151,17 @@ function Llamada({ e, d }: Props) {
     );
   }
   if (mostrando === 'RESULTADO' && info) {
-    const txt = textoInfo(e, info.info);
     return (
       <PantallaGirada
-        grande={info.info.tipo === 'SI_NO' || info.info.tipo === 'NUMERO' ? txt.grande : undefined}
-        texto={info.info.tipo === 'SI_NO' || info.info.tipo === 'NUMERO' ? txt.linea : txt.grande}
-        sub={info.info.tipo === 'SI_NO' || info.info.tipo === 'NUMERO' ? undefined : txt.linea}
         boton="Continuar"
         onListo={() => {
           setMostrando(null);
           // El Superviviente todavía tiene que elegir a quién eliminar
           if (!supervFaltaEliminar) d({ t: 'SIGUIENTE' });
         }}
-      />
+      >
+        <ResultadoGrande e={e} info={info.info} />
+      </PantallaGirada>
     );
   }
 
@@ -316,6 +314,56 @@ function consignaParaJugador(e: Partida, j: Jugador, tarea: Tarea): { accion: st
   }
 }
 
+/** La información que ve el jugador, en letras grandes: nombres en blanco, roles en brasa. */
+function ResultadoGrande({ e, info }: { e: Partida; info: Info }) {
+  const nom = (id: string) => nombre(e, id);
+  switch (info.tipo) {
+    case 'SI_NO':
+      return (
+        <>
+          <div className="girada-grande">{info.valor ? 'SÍ' : 'NO'}</div>
+          <div className="res-etiqueta">{info.valor ? 'hay al menos un asesino entre' : 'no hay ningún asesino entre'}</div>
+          <div className="res-nombre">{info.objetivos.map(nom).join(' y ')}</div>
+        </>
+      );
+    case 'NUMERO':
+      return (
+        <>
+          <div className="girada-grande">{info.valor}</div>
+          <div className="res-etiqueta">{info.valor === 1 ? 'de tus vecinos es asesino' : 'de tus vecinos son asesinos'}</div>
+        </>
+      );
+    case 'JUGADORES':
+      return (
+        <>
+          <div className="res-etiqueta">Son buenos (Copas u Oros)</div>
+          <div className="res-nombre">{info.ids.map(nom).join(' y ') || '—'}</div>
+        </>
+      );
+    case 'LISTA_ROLES':
+      return (
+        <>
+          <div className="res-etiqueta">{info.roles.length > 1 ? 'Los asesinos mataron a' : 'Los asesinos mataron a'}</div>
+          <div className="res-rol">{info.roles.length ? info.roles.map((r) => ROLES[r].nombre).join(' y ') : 'Nadie'}</div>
+        </>
+      );
+    case 'ROLES':
+      return (
+        <div className="res-pares">
+          {info.pares.map((p) => (
+            <div key={p.jugadorId} className="res-par">
+              <span className="res-nombre">{nom(p.jugadorId)}</span>
+              <span className="res-etiqueta">es</span>
+              <span className="res-rol">{ROLES[p.rol].nombre}</span>
+            </div>
+          ))}
+        </div>
+      );
+    default:
+      return <div className="res-etiqueta">Esta noche no recibís nada</div>;
+  }
+}
+
 /** Dedo sobre los labios, al estilo del naipe: medallón dorado y trazo brasa. */
 function Silencio() {
   return (
@@ -351,13 +399,13 @@ function ListaObjetivos({ e, j }: { e: Partida; j: Jugador }) {
 }
 
 /** Pantalla completa, girada para leer con el celular en horizontal. */
-function PantallaGirada(p: { texto: string; accion?: string; grande?: string; sub?: string; boton: string; onListo: () => void; children?: ReactNode }) {
+function PantallaGirada(p: { texto?: string; accion?: string; grande?: string; sub?: string; boton: string; onListo: () => void; children?: ReactNode }) {
   return (
     <div className="girada-fondo" role="dialog" aria-modal="true">
       <div className="girada">
         {p.accion && <div className="girada-accion">{p.accion}</div>}
         {p.grande && <div className="girada-grande">{p.grande}</div>}
-        <div className="girada-texto" style={{ whiteSpace: 'pre-line' }}>{p.texto}</div>
+        {p.texto && <div className="girada-texto" style={{ whiteSpace: 'pre-line' }}>{p.texto}</div>}
         {p.children}
         {p.sub && <div className="girada-sub">{p.sub}</div>}
         <button className="btn claro" style={{ minWidth: 220 }} onClick={p.onListo}>{p.boton}</button>
