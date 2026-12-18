@@ -168,10 +168,10 @@ export function Naipe({ rol, numeroNoche, onVista, extra, descripcion }: { rol: 
             </>
           )}
           <div style={{ fontSize: 13, color: tinta, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{cartaDe(rol)}</div>
-          <div style={{ fontFamily: 'Cinzel, serif', fontSize: 34, fontWeight: 700, textAlign: 'center', padding: '0 20px' }}>{def.nombre}</div>
+          <div style={{ fontFamily: 'Cinzel, serif', fontSize: 'clamp(22px, 8vw, 34px)', fontWeight: 700, textAlign: 'center', padding: '0 28px', lineHeight: 1.1, overflowWrap: 'anywhere' }}>{def.nombre}</div>
           <BandaBando rol={rol} />
           <div style={{ width: 120, height: 1, background: '#8c6a3e' }} />
-          <div style={{ fontSize: 15, color: '#4a3a2c', maxWidth: 250, textAlign: 'center', lineHeight: 1.45 }}>{descripcion ?? def.descripcion}</div>
+          <div style={{ fontSize: 'clamp(13px, 3.8vw, 15px)', color: '#4a3a2c', maxWidth: '78%', textAlign: 'center', lineHeight: 1.4 }}>{descripcion ?? def.descripcion}</div>
           {extra && <div style={{ fontSize: 14, fontWeight: 700, color: tinta, maxWidth: 260, textAlign: 'center' }}>{extra}</div>}
           <div className="sello">
             {numeroNoche > 0 ? (
@@ -194,7 +194,7 @@ function BandaBando({ rol }: { rol: RolId }) {
   const b = ROLES[rol].bando;
   if (b === 'ASESINOS') {
     return (
-      <div style={{ background: '#1a0f0f', color: '#ff7a52', padding: '10px 26px', textAlign: 'center', clipPath: 'polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%)' }}>
+      <div style={{ maxWidth: '84%', background: '#1a0f0f', color: '#ff7a52', padding: '10px 26px', textAlign: 'center', clipPath: 'polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%)' }}>
         <div style={{ fontFamily: 'Cinzel, serif', fontSize: 24, fontWeight: 700, letterSpacing: '0.18em' }}>ASESINO</div>
         <div style={{ fontSize: 12, color: '#f2b79f' }}>{rol === 'SOLITARIO' ? 'Jugás solo: ganás si quedás como único asesino' : 'Sos de los malos: ganás con los asesinos'}</div>
       </div>
@@ -202,14 +202,14 @@ function BandaBando({ rol }: { rol: RolId }) {
   }
   if (b === 'SABOTEADOR') {
     return (
-      <div style={{ border: '2px solid #3c6a2e', color: '#3c6a2e', padding: '8px 20px', textAlign: 'center', borderRadius: 4 }}>
+      <div style={{ maxWidth: '80%', border: '2px solid #3c6a2e', color: '#3c6a2e', padding: '8px 16px', textAlign: 'center', borderRadius: 4 }}>
         <div style={{ fontFamily: 'Cinzel, serif', fontSize: 18, fontWeight: 700, letterSpacing: '0.16em' }}>SABOTEADOR</div>
         <div style={{ fontSize: 12 }}>No sos de ningún bando: ganás solo</div>
       </div>
     );
   }
   return (
-    <div style={{ border: '2px solid #8c6a3e', color: '#5a4426', padding: '8px 20px', textAlign: 'center', borderRadius: 4 }}>
+    <div style={{ maxWidth: '80%', border: '2px solid #8c6a3e', color: '#5a4426', padding: '8px 16px', textAlign: 'center', borderRadius: 4 }}>
       <div style={{ fontFamily: 'Cinzel, serif', fontSize: 18, fontWeight: 700, letterSpacing: '0.16em' }}>PUEBLO</div>
       <div style={{ fontSize: 12 }}>Sos de los buenos: ganás si eliminan a los asesinos</div>
     </div>

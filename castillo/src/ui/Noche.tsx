@@ -127,11 +127,12 @@ function Llamada({ e, d }: Props) {
     );
   }
   if (mostrando === 'INSTRUCCION') {
-    const texto = tarea.tipo === 'DESCANSA' ? 'Esta noche descansás.' : supervFaltaEliminar ? 'Ahora señalá a 1 persona para eliminar.' : textoParaJugador(e, j, tarea);
+    const c = supervFaltaEliminar ? { accion: 'Señalá a 1', detalle: 'para eliminar' } : consignaParaJugador(e, j, tarea);
     const sub = tarea.tipo === 'DESCANSA' ? 'Asentí con la cabeza y volvé a cerrar los ojos.' : 'Hacelo en silencio. Después cerrá los ojos.';
     return (
       <PantallaGirada
-        texto={texto}
+        accion={c.accion}
+        texto={c.detalle}
         sub={sub}
         boton={tarea.tipo === 'DESCANSA' ? 'Continuar' : 'Listo'}
         onListo={() => {
@@ -274,8 +275,8 @@ function Llamada({ e, d }: Props) {
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className="suave chico">Decí en voz alta</div>
-        <h1 className="grande" style={{ fontSize: 32 }}>
-          Que abra los ojos el <span style={{ color: '#e8613c' }}>N° {j.numeroNoche}</span>
+        <h1 className="grande" style={{ fontSize: 'clamp(24px, 8vw, 32px)' }}>
+          Que abra los ojos el <span style={{ color: '#e8613c', whiteSpace: 'nowrap' }}>N° {j.numeroNoche}</span>
         </h1>
       </div>
       <div className="panel">
@@ -296,21 +297,22 @@ function Llamada({ e, d }: Props) {
   );
 }
 
-/** Consigna que lee el jugador (nunca la dice el Dios en voz alta). */
-function textoParaJugador(e: Partida, j: Jugador, tarea: Tarea): string {
+/** Consigna que lee el jugador (nunca la dice el Dios en voz alta): la acción en grande, el detalle más chico. */
+function consignaParaJugador(e: Partida, j: Jugador, tarea: Tarea): { accion: string; detalle: string } {
+  if (tarea.tipo === 'DESCANSA') return { accion: 'Descansás', detalle: 'Esta noche no tenés nada que hacer' };
   const n = e.config.espiaCantidad;
   switch (j.rol) {
-    case 'TRAMPOSO': return 'Señalá a quién bloqueás esta noche.';
-    case 'ENVENENADOR': return 'Señalá a quién envenenás esta noche.';
-    case 'LIDER': return '¿Usás tu perforación esta noche? Asentí o negá con la cabeza.';
-    case 'GUARDIAN': return 'Señalá a quién protegés esta noche. Podés elegirte a vos.';
-    case 'CAZADOR': return 'Señalá a quién le disparás. Si no querés disparar, negá con la cabeza.';
-    case 'SUPERVIVIENTE': return '¿Usás tu habilidad? Si es así, señalá a 2 personas para ver su rol. Si no, negá con la cabeza.';
-    case 'ALQUIMISTA': return 'Señalá a quien creés que es asesino. Si acertás, revivís.';
-    case 'ESPIA': return n === 1 ? 'Señalá a 1 persona para conocer su rol.' : 'Señalá a 2 personas para conocer sus roles.';
-    case 'ADIVINA': return 'Señalá a 2 personas.';
-    case 'CRIACUERVOS': return 'Señalá a 1 persona para conocer su rol.';
-    default: return tarea.tipo === 'DESCANSA' ? 'Esta noche descansás.' : 'Esperá.';
+    case 'TRAMPOSO': return { accion: 'Señalá', detalle: 'a quién bloqueás esta noche' };
+    case 'ENVENENADOR': return { accion: 'Señalá', detalle: 'a quién envenenás esta noche' };
+    case 'LIDER': return { accion: 'Asentí o negá', detalle: '¿Usás tu perforación esta noche?' };
+    case 'GUARDIAN': return { accion: 'Señalá', detalle: 'a quién protegés esta noche (podés elegirte a vos)' };
+    case 'CAZADOR': return { accion: 'Señalá', detalle: 'a quién le disparás. Si no querés disparar, negá con la cabeza' };
+    case 'SUPERVIVIENTE': return { accion: 'Señalá a 2', detalle: 'para ver su rol. Si no usás tu habilidad, negá con la cabeza' };
+    case 'ALQUIMISTA': return { accion: 'Señalá', detalle: 'a quien creés que es asesino. Si acertás, revivís' };
+    case 'ESPIA': return { accion: `Señalá a ${n}`, detalle: n === 1 ? 'para conocer su rol' : 'para conocer sus roles' };
+    case 'ADIVINA': return { accion: 'Señalá a 2', detalle: 'y vas a saber si entre ellos hay algún asesino' };
+    case 'CRIACUERVOS': return { accion: 'Señalá a 1', detalle: 'para conocer su rol' };
+    default: return { accion: 'Esperá', detalle: '' };
   }
 }
 
@@ -349,10 +351,11 @@ function ListaObjetivos({ e, j }: { e: Partida; j: Jugador }) {
 }
 
 /** Pantalla completa, girada para leer con el celular en horizontal. */
-function PantallaGirada(p: { texto: string; grande?: string; sub?: string; boton: string; onListo: () => void; children?: ReactNode }) {
+function PantallaGirada(p: { texto: string; accion?: string; grande?: string; sub?: string; boton: string; onListo: () => void; children?: ReactNode }) {
   return (
     <div className="girada-fondo" role="dialog" aria-modal="true">
       <div className="girada">
+        {p.accion && <div className="girada-accion">{p.accion}</div>}
         {p.grande && <div className="girada-grande">{p.grande}</div>}
         <div className="girada-texto" style={{ whiteSpace: 'pre-line' }}>{p.texto}</div>
         {p.children}

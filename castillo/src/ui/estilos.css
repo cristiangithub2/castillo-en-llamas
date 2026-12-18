@@ -23,16 +23,19 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { margin: 0; min-height: 100%; background: #0b0a0c; }
+/* Es un juego: nada se selecciona como texto ni abre el menú de copiar al mantener presionado */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
 body { font-family: Inter, system-ui, sans-serif; color: var(--texto); }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 input, select { font: inherit; }
 
-.app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--fondo); }
+.app { padding-bottom: env(safe-area-inset-bottom); max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--fondo); }
 .app.noche { background: var(--fondo-noche); }
 .app.dia { background: var(--fondo-dia); }
 
-.barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #241f25; }
+.barra { position: sticky; top: 0; z-index: 5; background: inherit; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); border-bottom: 1px solid #241f25; }
 .barra .titulo { font-family: Cinzel, serif; font-weight: 700; font-size: 15px; }
 .barra .acciones { display: flex; gap: 6px; }
 
@@ -42,7 +45,7 @@ input, select { font: inherit; }
 .eti { font-size: 12px; color: var(--suave); letter-spacing: 0.08em; text-transform: uppercase; }
 .suave { color: var(--suave); }
 .chico { font-size: 13px; }
-h1.grande { margin: 0; font-family: Cinzel, serif; font-weight: 700; font-size: 30px; line-height: 1.12; }
+h1.grande { margin: 0; font-family: Cinzel, serif; font-weight: 700; font-size: clamp(24px, 7.5vw, 30px); line-height: 1.12; overflow-wrap: anywhere; }
 h1.medio { margin: 0; font-family: Cinzel, serif; font-weight: 700; font-size: 22px; }
 h2 { margin: 0; font-size: 15px; font-weight: 600; }
 p { margin: 0; line-height: 1.45; }
@@ -106,18 +109,18 @@ select.input { appearance: auto; }
 .mantener.cargando .carga { transform: scaleX(1); transition: transform var(--dur) linear; }
 
 /* Carta del jugador */
-.naipe { flex: 1; min-height: 480px; position: relative; overflow: hidden; border-radius: 18px; padding: 0; border: 2px solid var(--oro-osc); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.naipe { flex: 1; min-height: min(480px, 70vh); padding-block: 44px !important; position: relative; overflow: hidden; border-radius: 18px; padding: 0; border: 2px solid var(--oro-osc); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2vh, 16px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .naipe.dorso { background-color: #1a1418; background-image: repeating-linear-gradient(45deg, rgba(201,154,92,0.10) 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, rgba(201,154,92,0.10) 0 1px, transparent 1px 14px); color: var(--texto); }
 .naipe.frente { background: #e6d7b8; color: #2a1d14; }
 .naipe .marco1 { position: absolute; inset: 10px; border: 1px solid var(--oro-osc); border-radius: 12px; }
 .naipe .marco2 { position: absolute; inset: 15px; border: 1px solid rgba(140,106,62,0.45); border-radius: 9px; }
 .naipe .esq { position: absolute; }
-.naipe .medallon { width: 156px; height: 156px; border-radius: 50%; border: 2px solid var(--oro-osc); background: var(--fondo); display: flex; align-items: center; justify-content: center; }
-.naipe .medallon > div { width: 132px; height: 132px; border-radius: 50%; border: 1px dashed rgba(201,154,92,0.6); display: flex; align-items: center; justify-content: center; }
+.naipe .medallon { width: clamp(120px, 38vw, 156px); height: clamp(120px, 38vw, 156px); border-radius: 50%; border: 2px solid var(--oro-osc); background: var(--fondo); display: flex; align-items: center; justify-content: center; }
+.naipe .medallon > div { width: 84%; height: 84%; border-radius: 50%; border: 1px dashed rgba(201,154,92,0.6); display: flex; align-items: center; justify-content: center; }
 .naipe .cinta { padding: 8px 22px; background: var(--oro-osc); color: #121014; font-family: Cinzel, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
 .naipe .marco-rojo { position: absolute; inset: 12px; border: 2px solid var(--palo); border-radius: 10px; clip-path: polygon(0 0, 40% 0, 40% 4px, 60% 4px, 60% 0, 100% 0, 100% 100%, 60% 100%, 60% calc(100% - 4px), 40% calc(100% - 4px), 40% 100%, 0 100%); }
 .naipe .indice { position: absolute; display: flex; flex-direction: column; align-items: center; color: var(--palo); font-family: Cinzel, serif; font-size: 30px; font-weight: 700; line-height: 1; }
-.naipe .sello { margin-top: 8px; width: 120px; height: 120px; border-radius: 50%; background: #8e2f23; box-shadow: 0 0 0 4px #e6d7b8, 0 0 0 6px #8e2f23; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f3e6d0; }
+.naipe .sello { margin-top: 4px; width: clamp(92px, 26vw, 120px); height: clamp(92px, 26vw, 120px); border-radius: 50%; background: #8e2f23; box-shadow: 0 0 0 4px #e6d7b8, 0 0 0 6px #8e2f23; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f3e6d0; }
 
 .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; justify-content: center; z-index: 10; }
 .modal { width: 100%; max-width: 480px; background: var(--fondo); overflow: auto; display: flex; flex-direction: column; }
@@ -134,10 +137,11 @@ table.grimorio th { font-size: 11px; color: var(--suave); font-weight: 500; text
 
 /* Pantalla para el jugador: girada 90° para leer con el celular en horizontal */
 .girada-fondo { position: fixed; inset: 0; background: #000; z-index: 30; overflow: hidden; }
-.girada { position: absolute; top: 50%; left: 50%; width: 100vh; width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 40px; text-align: center; }
-.girada-grande { font-family: Cinzel, serif; font-size: 110px; font-weight: 700; line-height: 1; color: var(--brasa); }
-.girada-texto { font-family: Cinzel, serif; font-size: 30px; font-weight: 700; line-height: 1.2; max-width: 640px; }
-.girada-sub { font-size: 17px; color: var(--suave); max-width: 560px; }
+.girada { position: absolute; top: 50%; left: 50%; width: 100vh; width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 3vmin, 18px); padding: 16px max(28px, env(safe-area-inset-top)); text-align: center; overflow: hidden; }
+.girada-accion { font-family: Cinzel, serif; font-size: clamp(48px, 15vmin, 96px); font-weight: 700; line-height: 1; color: var(--brasa); }
+.girada-grande { font-family: Cinzel, serif; font-size: clamp(64px, 22vmin, 110px); font-weight: 700; line-height: 1; color: var(--brasa); }
+.girada-texto { font-family: Cinzel, serif; font-size: clamp(18px, 5.5vmin, 28px); font-weight: 700; line-height: 1.25; max-width: 92%; overflow-wrap: anywhere; }
+.girada-sub { font-size: clamp(13px, 3.8vmin, 16px); color: var(--suave); max-width: 90%; }
 @media (orientation: landscape) { .girada { width: 100vw; height: 100vh; transform: translate(-50%, -50%); } }
 
 /* Estado del voto fantasma en el Grimorio */
