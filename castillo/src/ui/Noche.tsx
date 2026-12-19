@@ -143,11 +143,9 @@ function Llamada({ e, d }: Props) {
     );
   }
   if (mostrando === 'RESULTADO' && info && info.info.tipo === 'NADA') {
-    // Bloqueado por el Tramposo: "shhh"
+    // Bloqueado por el Tramposo: candado
     return (
-      <PantallaGirada texto="Shhh…" sub="Esta noche no recibís nada. Cerrá los ojos." boton="Continuar" onListo={() => { setMostrando(null); d({ t: 'SIGUIENTE' }); }}>
-        <Silencio />
-      </PantallaGirada>
+      <PantallaGirada icono={<Candado />} accion="Bloqueado" texto="Tu habilidad está trabada esta noche" sub="No recibís nada. Cerrá los ojos." boton="Continuar" onListo={() => { setMostrando(null); d({ t: 'SIGUIENTE' }); }} />
     );
   }
   if (mostrando === 'RESULTADO' && info) {
@@ -364,17 +362,18 @@ function ResultadoGrande({ e, info }: { e: Partida; info: Info }) {
   }
 }
 
-/** Dedo sobre los labios, al estilo del naipe: medallón dorado y trazo brasa. */
-function Silencio() {
+/** Candado al estilo del naipe: medallón dorado y trazo brasa. */
+function Candado() {
   return (
-    <svg width="150" height="150" viewBox="0 0 160 160" role="img" aria-label="Silencio">
+    <svg width="150" height="150" viewBox="0 0 160 160" role="img" aria-label="Candado">
       <circle cx="80" cy="80" r="74" fill="#121014" stroke="#8c6a3e" strokeWidth="2" />
       <circle cx="80" cy="80" r="64" fill="none" stroke="#c99a5c" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="3 4" />
-      <path d="M42 98 Q61 86 80 92 Q99 86 118 98 Q99 116 80 114 Q61 116 42 98 Z" fill="none" stroke="#e8613c" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M44 98 Q80 102 116 98" fill="none" stroke="#e8613c" strokeWidth="2" strokeOpacity="0.7" />
-      <rect x="70" y="36" width="20" height="86" rx="10" fill="#121014" stroke="#e8613c" strokeWidth="3" />
-      <path d="M74 48 Q80 40 86 48" fill="none" stroke="#c99a5c" strokeWidth="2" strokeLinecap="round" />
-      <path d="M70 108 Q80 114 90 108" fill="none" stroke="#e8613c" strokeWidth="2" strokeOpacity="0.6" />
+      <g fill="none" stroke="#e8613c" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M62 78 V62 A18 18 0 0 1 98 62 V78" />
+        <rect x="52" y="78" width="56" height="46" rx="7" />
+        <circle cx="80" cy="96" r="5" />
+        <path d="M80 101 V111" />
+      </g>
     </svg>
   );
 }
@@ -399,10 +398,11 @@ function ListaObjetivos({ e, j }: { e: Partida; j: Jugador }) {
 }
 
 /** Pantalla completa, girada para leer con el celular en horizontal. */
-function PantallaGirada(p: { texto?: string; accion?: string; grande?: string; sub?: string; boton: string; onListo: () => void; children?: ReactNode }) {
+function PantallaGirada(p: { icono?: ReactNode; texto?: string; accion?: string; grande?: string; sub?: string; boton: string; onListo: () => void; children?: ReactNode }) {
   return (
     <div className="girada-fondo" role="dialog" aria-modal="true">
       <div className="girada">
+        {p.icono}
         {p.accion && <div className="girada-accion">{p.accion}</div>}
         {p.grande && <div className="girada-grande">{p.grande}</div>}
         {p.texto && <div className="girada-texto" style={{ whiteSpace: 'pre-line' }}>{p.texto}</div>}
