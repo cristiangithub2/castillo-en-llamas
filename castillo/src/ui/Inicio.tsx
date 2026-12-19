@@ -13,36 +13,98 @@ function Escudo() {
   );
 }
 
-/** Pantalla de entrada: ser Dios, unirse a una sala o leer las reglas. */
-export function Inicio(p: { hayPartida: boolean; onContinuar: () => void; onSerDios: () => void; onReglas: () => void }) {
-  const [unirse, setUnirse] = useState(false);
+/** Pantalla de entrada: ser Dios (con sala o con un solo celular), unirse a una sala o leer las reglas. */
+export function Inicio(p: {
+  hayPartida: boolean;
+  salaJugador: string | null;
+  onContinuar: () => void;
+  onVolverASala: () => void;
+  onCrearSala: () => Promise<void>;
+  onSoloDios: () => void;
+  onUnirse: (codigo: string, nombre: string) => Promise<void>;
+  onReglas: () => void;
+}) {
+  const [vista, setVista] = useState<'MENU' | 'DIOS' | 'UNIRSE'>('MENU');
   const [codigo, setCodigo] = useState('');
+  const [nombre, setNombre] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
 
-  if (unirse) {
+  if (vista === 'DIOS') {
     return (
       <div className="pantalla">
-        <div className="eti">Unirse a una partida</div>
-        <h1 className="medio">Código de la sala</h1>
-        <label>
-          <span className="suave chico">Pedile el código al Dios</span>
-          <input
-            className="input"
-            style={{ marginTop: 6, fontSize: 24, letterSpacing: '0.2em', textTransform: 'uppercase', textAlign: 'center' }}
-            maxLength={4}
-            value={codigo}
-            onChange={(ev) => setCodigo(ev.target.value.toUpperCase())}
-            placeholder="K7Q2"
-          />
-        </label>
-        <div className="panel chico">
-          Muy pronto: en la próxima versión cada jugador va a entrar con este código y ver su carta en su propio celular. Por ahora el Dios
-          maneja todo desde un solo celular.
-        </div>
+        <div className="eti">Ser Dios</div>
+        <h1 className="medio">¿Cómo van a jugar?</h1>
+        <button
+          className="btn primario"
+          style={{ minHeight: 72, textAlign: 'left', padding: '10px 16px' }}
+          disabled={cargando}
+          onClick={async () => {
+            setCargando(true);
+            await p.onCrearSala();
+            setCargando(false);
+          }}
+        >
+          {cargando ? 'Creando sala…' : 'Crear sala: cada uno con su celular'}
+          <span style={{ display: 'block', fontSize: 13, fontWeight: 500 }}>Te doy un código para que entren. También podés sumar jugadores sin celular.</span>
+        </button>
+        <button className="btn" style={{ minHeight: 72, textAlign: 'left', padding: '10px 16px' }} onClick={p.onSoloDios}>
+          Solo con mi celular
+          <span style={{ display: 'block', fontSize: 13, fontWeight: 500 }} className="suave">Vos cargás todo y pasás el celular para ver las cartas.</span>
+        </button>
         <div className="pie">
-          <button className="btn primario" disabled>Entrar</button>
-          <button className="btn fantasma" onClick={() => setUnirse(false)}>Volver</button>
+          <button className="btn fantasma" onClick={() => setVista('MENU')}>Volver</button>
         </div>
       </div>
+    );
+  }
+
+  if (vista === 'UNIRSE') {
+    const listo = codigo.trim().length === 4 && nombre.trim().length > 0;
+    return (
+      <form
+        className="pantalla"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          if (!listo) return;
+          setError(null);
+          setCargando(true);
+          try {
+            await p.onUnirse(codigo, nombre);
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'No se pudo entrar. ¿Hay internet?');
+          }
+          setCargando(false);
+        }}
+      >
+        <div className="eti">Unirse a una partida</div>
+        <h1 className="medio">Entrar a la sala</h1>
+        <label>
+          <span className="suave chico">Código que te pasó el Dios</span>
+          <input
+            id="codigo"
+            className="input"
+            style={{ marginTop: 6, fontSize: 26, letterSpacing: '0.2em', textTransform: 'uppercase', textAlign: 'center' }}
+            maxLength={4}
+            autoCapitalize="characters"
+            value={codigo}
+            onChange={(ev) => {
+              setCodigo(ev.target.value.toUpperCase());
+              setError(null);
+            }}
+            placeholder="ABCD"
+          />
+        </label>
+        <label>
+          <span className="suave chico">Tu nombre</span>
+          <input id="nombre" className="input" style={{ marginTop: 6 }} maxLength={20} value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder="Cómo te conocen en la mesa" />
+        </label>
+        {error && <div className="alerta">{error}</div>}
+        <div className="pie">
+          <button className="btn primario" type="submit" disabled={!listo || cargando}>{cargando ? 'Entrando…' : 'Entrar'}</button>
+          <button className="btn fantasma" type="button" onClick={() => setVista('MENU')}>Volver</button>
+        </div>
+      </form>
     );
   }
 
@@ -54,11 +116,14 @@ export function Inicio(p: { hayPartida: boolean; onContinuar: () => void; onSerD
         <p className="suave" style={{ maxWidth: 300 }}>Roles ocultos con la baraja española. Asesinos, pueblo y saboteadores: ¿quién queda en pie?</p>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {p.hayPartida && (
-          <button className="btn primario" onClick={p.onContinuar}>Continuar la partida</button>
+        {p.salaJugador && (
+          <button className="btn primario" onClick={p.onVolverASala}>Volver a la sala {p.salaJugador}</button>
         )}
-        <button className={`btn ${p.hayPartida ? '' : 'primario'}`} onClick={p.onSerDios}>Ser Dios · crear partida</button>
-        <button className="btn" onClick={() => setUnirse(true)}>Unirme con un código</button>
+        {p.hayPartida && (
+          <button className="btn primario" onClick={p.onContinuar}>Continuar la partida (Dios)</button>
+        )}
+        <button className={`btn ${p.hayPartida || p.salaJugador ? '' : 'primario'}`} onClick={() => setVista('DIOS')}>Ser Dios · crear partida</button>
+        <button className="btn" onClick={() => setVista('UNIRSE')}>Unirme con un código</button>
         <button className="btn fantasma" onClick={p.onReglas}>Reglas del juego</button>
       </div>
     </div>

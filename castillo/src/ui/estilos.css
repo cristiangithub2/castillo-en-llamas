@@ -170,3 +170,9 @@ table.grimorio th { font-size: 11px; color: var(--suave); font-weight: 500; text
 .res-rol { font-family: Cinzel, serif; font-weight: 700; font-size: clamp(32px, 11vmin, 64px); line-height: 1.05; color: var(--brasa); overflow-wrap: anywhere; }
 .res-pares { display: flex; flex-direction: column; gap: clamp(10px, 4vmin, 24px); }
 .res-par { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 14px; }
+
+/* Noche en el celular del jugador: negro total; la ayuda en tonos muy apagados para que el brillo no lo delate */
+.noche-negra { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; align-items: center; justify-content: center; padding: 32px; text-align: center; touch-action: none; }
+.noche-tenue { color: #2a2528; }
+.noche-ayuda { color: #6b605b; display: flex; flex-direction: column; gap: 14px; align-items: center; max-width: 420px; }
+.noche-accion { font-family: Cinzel, serif; font-weight: 700; font-size: clamp(30px, 10vw, 44px); line-height: 1.1; color: #7a3a26; }

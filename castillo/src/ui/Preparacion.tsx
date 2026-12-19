@@ -7,8 +7,9 @@ import { leer, guardar } from './almacen';
 
 const semillaNueva = () => Math.floor(Math.random() * 2 ** 31);
 
-export function Preparacion({ onEmpezar }: { onEmpezar: (d: DatosNuevaPartida) => void }) {
-  const [nombres, setNombres] = useState<string[]>(() => leer<string[]>('castillo.nombres') ?? []);
+export function Preparacion({ onEmpezar, nombresFijos }: { onEmpezar: (d: DatosNuevaPartida) => void; nombresFijos?: string[] }) {
+  // En una sala, los jugadores y su orden vienen de la sala y no se editan acá
+  const [nombres, setNombres] = useState<string[]>(() => nombresFijos ?? leer<string[]>('castillo.nombres') ?? []);
   const [nuevo, setNuevo] = useState('');
   const [modoRoles, setModoRoles] = useState<'AZAR' | 'ELIGE'>('AZAR');
   const [semillaRoles, setSemillaRoles] = useState(semillaNueva);
@@ -95,6 +96,14 @@ export function Preparacion({ onEmpezar }: { onEmpezar: (d: DatosNuevaPartida) =
         <h2>
           1 · Jugadores <span className="suave">({n}) · en el orden de la mesa</span>
         </h2>
+        {nombresFijos ? (
+          <div className="chips">
+            {nombres.map((nom, i) => (
+              <span key={i} className="chip"><span className="suave" style={{ fontSize: 11 }}>{i + 1}</span>{nom}</span>
+            ))}
+          </div>
+        ) : (
+        <>
         <div className="lista">
           {nombres.map((nom, i) => (
             <div key={i} className="renglon">
@@ -119,6 +128,8 @@ export function Preparacion({ onEmpezar }: { onEmpezar: (d: DatosNuevaPartida) =
           </label>
           <button className="btn" type="submit" style={{ flex: 1 }}>Agregar</button>
         </form>
+        </>
+        )}
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
