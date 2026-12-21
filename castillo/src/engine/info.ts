@@ -1,6 +1,6 @@
 import { ROLES, TODOS_LOS_ROLES, type RolId } from './roles';
 import { elegir, mezclar, type Rng } from './rng';
-import { esAsesino, esBueno, jug, vivos } from './consultas';
+import { esAsesino, esBueno, jug, vivoEnNoche } from './consultas';
 import type { Info, InfoEntregada, Intencion, Jugador, Partida } from './tipos';
 
 /**
@@ -13,6 +13,12 @@ export function infoAlterada(e: Partida, j: Jugador): boolean {
   return envenenado && ROLES[j.rol].envenenable;
 }
 
+/**
+ * Vivos para la mesa: de noche, los que estaban vivos al empezar la noche.
+ * Alguien que murió esta noche todavía no se anunció, así que la información lo sigue contando.
+ */
+const vivosPublicos = (e: Partida) => e.jugadores.filter((x) => vivoEnNoche(e, x));
+
 /** Vecinos vivos de la Duquesa: el primero vivo a cada lado de la mesa. */
 export function vecinosVivos(e: Partida, j: Jugador): Jugador[] {
   const mesa = [...e.jugadores].sort((a, b) => a.asiento - b.asiento);
@@ -21,7 +27,7 @@ export function vecinosVivos(e: Partida, j: Jugador): Jugador[] {
   const buscar = (paso: number) => {
     for (let k = 1; k < n; k++) {
       const x = mesa[(i + paso * k + n * k) % n];
-      if (x.vivo && x.id !== j.id) return x;
+      if (vivoEnNoche(e, x) && x.id !== j.id) return x;
     }
     return null;
   };
@@ -42,7 +48,7 @@ function infoReal(e: Partida, j: Jugador, it: Intencion, rng: Rng): Info {
     case 'DUQUESA':
       return { tipo: 'NUMERO', valor: vecinosVivos(e, j).filter(esAsesino).length };
     case 'REY': {
-      const buenos = vivos(e).filter((x) => x.id !== j.id && esBueno(x));
+      const buenos = vivosPublicos(e).filter((x) => x.id !== j.id && esBueno(x));
       return { tipo: 'JUGADORES', ids: mezclar(rng, buenos).slice(0, 2).map((x) => x.id) };
     }
     case 'ENTERRADOR': {
@@ -65,7 +71,7 @@ function falsear(e: Partida, j: Jugador, real: Info, rng: Rng): Info {
     case 'NUMERO':
       return { tipo: 'NUMERO', valor: elegir(rng, [0, 1, 2].filter((n) => n !== real.valor)) };
     case 'JUGADORES': {
-      const otros = vivos(e).filter((x) => x.id !== j.id);
+      const otros = vivosPublicos(e).filter((x) => x.id !== j.id);
       const malos = otros.filter((x) => !esBueno(x));
       if (!malos.length) return real;
       const malo = elegir(rng, malos);
@@ -76,7 +82,7 @@ function falsear(e: Partida, j: Jugador, real: Info, rng: Rng): Info {
     }
     case 'LISTA_ROLES': {
       const cant = Math.max(1, real.roles.length);
-      const roles = mezclar(rng, vivos(e).filter((x) => x.id !== j.id)).slice(0, cant).map((x) => x.rol);
+      const roles = mezclar(rng, vivosPublicos(e).filter((x) => x.id !== j.id)).slice(0, cant).map((x) => x.rol);
       return { tipo: 'LISTA_ROLES', roles };
     }
     case 'ROLES':

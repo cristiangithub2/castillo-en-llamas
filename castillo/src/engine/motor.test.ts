@@ -121,6 +121,16 @@ describe('noche', () => {
     expect(e.noche!.infos['j2'].info).toMatchObject({ tipo: 'SI_NO', valor: true });
   });
 
+  it('el Rey sigue viendo a un bueno que mataron esa misma noche', () => {
+    // Asesinos: Líder y Tramposo. Buenos además del Rey: Virgen (la matan) y Santo.
+    let e = partida(['LIDER', 'TRAMPOSO', 'REY', 'VIRGEN', 'SANTO']);
+    e = noche(e, 'j4');
+    expect(jug(e, 'j4').vivo).toBe(false);
+    const info = e.noche!.infos['j3'].info;
+    expect(info.tipo).toBe('JUGADORES');
+    if (info.tipo === 'JUGADORES') expect([...info.ids].sort()).toEqual(['j4', 'j5']);
+  });
+
   it('el Cazador muerto de noche dispara la noche siguiente', () => {
     let e = partida(['LIDER', 'CAZADOR', 'ADIVINA', 'VIRGEN', 'SANTO', 'REY', 'DUQUESA']);
     e = noche(e, 'j2');
