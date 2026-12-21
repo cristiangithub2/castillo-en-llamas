@@ -159,7 +159,7 @@ table.grimorio th { font-size: 11px; color: var(--suave); font-weight: 500; text
 .reglas summary { min-height: 52px; display: flex; align-items: center; font-weight: 700; font-size: 16px; cursor: pointer; list-style: none; }
 .reglas summary::-webkit-details-marker { display: none; }
 .reglas summary::after { content: '+'; margin-left: auto; color: var(--brasa); font-size: 22px; }
-.reglas details[open] summary::after { content: '−'; }
+.reglas details[open] > summary::after { content: '−'; }
 .reglas details[open] { padding-bottom: 14px; }
 .reglas ul, .reglas ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; font-size: 15px; }
 .reglas h3 { margin: 12px 0 6px; font-size: 15px; }
@@ -176,3 +176,14 @@ table.grimorio th { font-size: 11px; color: var(--suave); font-weight: 500; text
 .noche-tenue { color: #2a2528; }
 .noche-ayuda { color: #6b605b; display: flex; flex-direction: column; gap: 14px; align-items: center; max-width: 420px; }
 .noche-accion { font-family: Cinzel, serif; font-weight: 700; font-size: clamp(30px, 10vw, 44px); line-height: 1.1; color: #7a3a26; }
+
+/* Guía de roles (reglas y celular del jugador) */
+.guia-roles { display: flex; flex-direction: column; gap: 6px; }
+.guia-roles details { border: 1px solid var(--borde); border-radius: 12px; background: var(--panel-2); padding: 0 12px; }
+.guia-roles summary { min-height: 46px; display: flex; align-items: center; font-weight: 700; cursor: pointer; list-style: none; }
+.guia-roles summary::-webkit-details-marker { display: none; }
+.reglas .guia-roles summary::after, .guia-roles summary::after { content: '+'; color: var(--brasa); font-size: 20px; margin-left: 0; }
+.reglas .guia-roles details[open] > summary::after, .guia-roles details[open] > summary::after { content: '−'; }
+.guia-roles details[open] { padding-bottom: 12px; }
+.guia-roles p { margin: 0 0 6px; }
+.guia-roles ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.4; }

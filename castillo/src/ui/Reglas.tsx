@@ -1,12 +1,4 @@
-import { ROLES, TODOS_LOS_ROLES, cartaDe, type Palo } from '../engine/roles';
-import { COLOR_PALO } from './comunes';
-
-const PALOS: { palo: Palo; titulo: string; bando: string }[] = [
-  { palo: 'ESPADAS', titulo: 'Espadas · Asesinos', bando: 'Los malos. Se conocen entre ellos y de noche eligen a quién matar.' },
-  { palo: 'COPAS', titulo: 'Copas · Pueblo', bando: 'Los buenos. No saben quién es quién: tienen que descubrir a los asesinos.' },
-  { palo: 'OROS', titulo: 'Oros · Realeza (juega con el Pueblo)', bando: 'También son del Pueblo y ganan con él.' },
-  { palo: 'BASTOS', titulo: 'Bastos · Saboteadores', bando: 'No son de ningún bando: cada uno gana solo, con su propio objetivo.' },
-];
+import { GuiaRoles } from './GuiaRoles';
 
 /** Reglas completas, para quien nunca jugó (como Dios o como jugador). */
 export function Reglas({ onVolver }: { onVolver: () => void }) {
@@ -60,23 +52,7 @@ export function Reglas({ onVolver }: { onVolver: () => void }) {
 
       <details>
         <summary>Los roles</summary>
-        {PALOS.map(({ palo, titulo, bando }) => (
-          <div key={palo} style={{ marginBottom: 14 }}>
-            <h3 style={{ color: COLOR_PALO[palo] }}>{titulo}</h3>
-            <p className="suave chico">{bando}</p>
-            <ul>
-              {TODOS_LOS_ROLES.filter((r) => ROLES[r].palo === palo).map((r) => (
-                <li key={r}>
-                  <b>{ROLES[r].nombre}</b> <span className="suave">({cartaDe(r)})</span>: {ROLES[r].descripcion}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <p className="chico">
-          <b>Aldeano (sin carta):</b> si hay más de 21 jugadores, los que sobran son Aldeanos del pueblo. No tienen habilidad ni número de
-          noche: votan de día y, si mueren, tienen su voto fantasma.
-        </p>
+        <GuiaRoles />
       </details>
 
       <details>
@@ -84,7 +60,7 @@ export function Reglas({ onVolver }: { onVolver: () => void }) {
         <ul>
           <li><b>Orden de la noche:</b> Tramposo → Envenenador → Líder → Guardián → Cazador → Superviviente → Alquimista → se calculan las muertes → Espía, Adivina, Criacuervos, Rey, Duquesa, Enterrador.</li>
           <li><b>Bloqueado (Tramposo):</b> su habilidad no funciona esa noche. Si es de información, no recibe nada. No puede frenar el ataque de los asesinos, pero sí la perforación del Líder.</li>
-          <li><b>Envenenado o Borracho:</b> la información sale falsa. La Adivina recibe lo contrario; la Duquesa, otro número; el Rey, una pareja con alguien malo; el Espía y similares, otro rol. El Guardián envenenado protege a alguien al azar. El Borracho no sabe que lo es.</li>
+          <li><b>Envenenado o Borracho:</b> la información sale falsa. La Adivina recibe lo contrario; la Duquesa, otro número; el Rey, una pareja con alguien malo; el Espía y similares, otro rol. El Guardián envenenado protege a alguien al azar. El Borracho no sabe que lo es. Si el Borracho además está envenenado, los efectos se cancelan y esa noche su habilidad anda bien.</li>
           <li><b>Morir de noche:</b> quien muere de noche no se entera hasta el amanecer, así que su habilidad de esa misma noche funciona igual.</li>
           <li><b>Santo:</b> no muere de noche. La perforación del Líder sí lo mata, salvo que el Dios desactive esa opción (en ese caso el Líder no gasta su carga). Si el Cazador le dispara, no muere y el Cazador conserva el disparo.</li>
           <li><b>Virgen:</b> si la nomina alguien de Copas u Oros, el que nomina muere en el acto. A los de Espadas y Bastos no les pasa nada.</li>

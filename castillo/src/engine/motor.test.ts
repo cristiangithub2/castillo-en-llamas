@@ -113,6 +113,14 @@ describe('noche', () => {
     expect(e.noche!.infos['j2']?.info.tipo).toBe('NUMERO');
   });
 
+  it('el Borracho envenenado recibe la información real', () => {
+    let e = partida(['ENVENENADOR', 'ADIVINA', 'SANTO', 'VIRGEN', 'REY', 'GUARDIAN']);
+    e.jugadores[1].esBorracho = true;
+    e = noche(e, 'j4', { ENVENENADOR: { objetivos: ['j2'] }, ADIVINA: { objetivos: ['j1', 'j3'] } });
+    expect(e.noche!.infos['j2'].alterada).toBe(false);
+    expect(e.noche!.infos['j2'].info).toMatchObject({ tipo: 'SI_NO', valor: true });
+  });
+
   it('el Cazador muerto de noche dispara la noche siguiente', () => {
     let e = partida(['LIDER', 'CAZADOR', 'ADIVINA', 'VIRGEN', 'SANTO', 'REY', 'DUQUESA']);
     e = noche(e, 'j2');

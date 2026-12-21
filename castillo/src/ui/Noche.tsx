@@ -114,8 +114,9 @@ function Llamada({ e, d }: Props) {
   const banderas = [
     !vivoNoche(j) && 'muerto',
     vivoNoche(j) && !j.vivo && 'murió esta noche (igual actúa)',
-    j.esBorracho && 'es el Borracho',
-    n.envenenado === j.id && 'envenenado esta noche',
+    j.esBorracho && n.envenenado === j.id && 'Borracho y envenenado: se cancelan, su info sale bien',
+    j.esBorracho && n.envenenado !== j.id && 'es el Borracho',
+    !j.esBorracho && n.envenenado === j.id && 'envenenado esta noche',
     n.bloqueado === j.id && 'bloqueado esta noche',
   ].filter(Boolean) as string[];
 

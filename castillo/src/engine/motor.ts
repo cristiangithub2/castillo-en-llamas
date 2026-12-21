@@ -216,7 +216,7 @@ function calcularMuertes(e: Partida, rng: Rng) {
   // Guardián: protege a su objetivo, o a uno al azar si está envenenado / es el Borracho
   const guardian = it('GUARDIAN');
   if (guardian) {
-    const alterado = guardian.j.esBorracho || n.envenenado === guardian.j.id;
+    const alterado = guardian.j.esBorracho !== (n.envenenado === guardian.j.id); // borracho y envenenado se cancelan
     n.protegido = alterado ? elegir(rng, vivos(e)).id : guardian.i.objetivos[0] ?? null;
   }
 

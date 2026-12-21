@@ -3,6 +3,7 @@ import { ROLES, cartaDe } from '../engine/roles';
 import { laRed } from '../red/red';
 import { rutaSala, type AccionJugador, type JugadorLobby, type VistaPrivada, type VistaPublica } from '../red/sala';
 import { GrillaJugadores, Naipe } from './comunes';
+import { GuiaRoles } from './GuiaRoles';
 import type { Jugador as JugadorMotor } from '../engine/tipos';
 
 const parsear = <T,>(v: unknown): T | null => {
@@ -20,6 +21,7 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
   const [pub, setPub] = useState<VistaPublica | null>(null);
   const [priv, setPriv] = useState<VistaPrivada | null>(null);
   const [lobby, setLobby] = useState<Record<string, JugadorLobby>>({});
+  const [verRoles, setVerRoles] = useState(false);
 
   useEffect(() => red.escuchar(`${base}/publico`, (v) => setPub(parsear<VistaPublica>(v))), [base]);
   useEffect(() => red.escuchar(`${base}/privado/${p.jid}`, (v) => setPriv(parsear<VistaPrivada>(v))), [base, p.jid]);
@@ -32,6 +34,25 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
 
   const enviar = (a: AccionJugador) => red.push(`${base}/acciones`, JSON.stringify(a));
   const fase = pub?.fase ?? 'LOBBY';
+
+  // Guía de todos los roles (no de noche: ahí la pantalla queda negra)
+  if (verRoles && fase !== 'NOCHE') {
+    return (
+      <div className="pantalla">
+        <Cabecera codigo={p.codigo} nombre={p.nombre} />
+        <h1 className="medio">Todos los roles</h1>
+        <GuiaRoles />
+        <div className="pie">
+          <button className="btn claro" onClick={() => setVerRoles(false)}>Volver</button>
+        </div>
+      </div>
+    );
+  }
+  const botonRoles = (
+    <button className="btn fantasma chico" style={{ alignSelf: 'center' }} onClick={() => setVerRoles(true)}>
+      Ver todos los roles y cómo funcionan
+    </button>
+  );
   const yo = priv && pub ? pub.jugadores.find((j) => j.id === priv.miId) : null;
 
   // ── Esperando a que el Dios reparta ──
@@ -48,6 +69,7 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
           ))}
         </div>
         <div className="pie">
+          {botonRoles}
           <button className="btn fantasma" onClick={p.onSalir}>Salir de la sala</button>
         </div>
       </div>
@@ -97,6 +119,7 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
         <>
           <p className="suave" style={{ textAlign: 'center' }}>Mirá tu carta sin que nadie vea. Después esperá a que el Dios empiece la noche.</p>
           <Naipe rol={priv.rol} numeroNoche={priv.numeroNoche} descripcion={priv.descripcion} objetivos={priv.objetivos?.map((o) => o.nombre)} />
+          {botonRoles}
         </>
       )}
 
@@ -107,10 +130,12 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
             <div className="linea" style={{ fontSize: 22 }}>{pub.resumen ?? 'El Dios va a anunciar lo que pasó.'}</div>
           </div>
           <CartaRapida priv={priv} />
+          {botonRoles}
         </>
       )}
 
       {fase === 'DIA' && pub.dia && <DiaJugador pub={pub} priv={priv} enviar={(a) => enviar({ ...a, jid: p.jid } as AccionJugador)} />}
+      {fase === 'DIA' && botonRoles}
     </div>
   );
 }

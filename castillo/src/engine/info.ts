@@ -3,10 +3,14 @@ import { elegir, mezclar, type Rng } from './rng';
 import { esAsesino, esBueno, jug, vivos } from './consultas';
 import type { Info, InfoEntregada, Intencion, Jugador, Partida } from './tipos';
 
-/** ¿Este jugador recibe información falsa esta noche? (Borracho o envenenado) */
+/**
+ * ¿Este jugador recibe información falsa esta noche?
+ * Borracho o envenenado: sí. Borracho Y envenenado a la vez: los efectos se cancelan y su habilidad anda bien.
+ */
 export function infoAlterada(e: Partida, j: Jugador): boolean {
-  if (j.esBorracho) return true;
-  return e.noche?.envenenado === j.id && ROLES[j.rol].envenenable;
+  const envenenado = e.noche?.envenenado === j.id;
+  if (j.esBorracho) return !envenenado;
+  return envenenado && ROLES[j.rol].envenenable;
 }
 
 /** Vecinos vivos de la Duquesa: el primero vivo a cada lado de la mesa. */
