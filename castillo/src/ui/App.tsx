@@ -222,7 +222,7 @@ export function App() {
       {e?.fase === 'ATARDECER' && <Atardecer e={e} d={d} />}
       {e?.fase === 'FIN' && <Fin e={e} onNueva={nueva} />}
 
-      {grimorio && e && <Grimorio e={e} onCerrar={() => setGrimorio(false)} onNueva={nueva} />}
+      {grimorio && e && <Grimorio e={e} d={d} onCerrar={() => setGrimorio(false)} onNueva={nueva} />}
       {error && (
         <div className="toast alerta" role="alert">{error}</div>
       )}

@@ -99,7 +99,7 @@ function Votar({ e, d, id, volver }: Props & { id: string; volver: () => void })
   if (!nom) return null;
   const total = totalVotos(nom.votos);
   // Los muertos que ya gastaron su voto fantasma en otra votación no aparecen
-  const votantes = e.jugadores.filter((j) => j.vivo || j.votoFantasma || nom.votos.some((v) => v.votanteId === j.id));
+  const votantes = [...e.jugadores].sort((a, b) => a.asiento - b.asiento).filter((j) => j.vivo || j.votoFantasma || nom.votos.some((v) => v.votanteId === j.id));
   const renglon = (j: (typeof votantes)[number]) => {
     const voto = nom.votos.find((v) => v.votanteId === j.id);
     const nota = !j.vivo ? (voto ? 'usa su voto fantasma' : 'le queda 1 voto') : j.rol === 'ARISTOCRATA' ? 'vale doble' : j.id === nom.nominadoId ? 'nominado' : '';

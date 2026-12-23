@@ -161,6 +161,15 @@ describe('noche', () => {
     expect([...primeros5].sort()).toEqual([...buenos].sort());
   });
 
+  it('si cambian de lugar, la Duquesa cuenta a sus vecinos nuevos', () => {
+    // Mesa: Líder, Duquesa, Virgen, Santo, Rey, Adivina (el Líder es vecino de la Duquesa)
+    let e = partida(['LIDER', 'DUQUESA', 'VIRGEN', 'SANTO', 'REY', 'ADIVINA']);
+    // Ahora el Líder se sienta entre el Santo y el Rey: la Duquesa queda entre la Adivina y la Virgen
+    e = aplicar(e, { t: 'REORDENAR_ASIENTOS', ids: ['j2', 'j3', 'j4', 'j1', 'j5', 'j6'] });
+    e = noche(e, 'j3');
+    expect(e.noche!.infos['j2'].info).toMatchObject({ tipo: 'NUMERO', valor: 0 });
+  });
+
   it('el Cazador muerto de noche dispara la noche siguiente', () => {
     let e = partida(['LIDER', 'CAZADOR', 'ADIVINA', 'VIRGEN', 'SANTO', 'REY', 'DUQUESA']);
     e = noche(e, 'j2');

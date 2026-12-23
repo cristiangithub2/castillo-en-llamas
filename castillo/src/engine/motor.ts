@@ -535,6 +535,15 @@ export function aplicar(estado: Partida, a: Accion): Partida {
       break;
     }
 
+    case 'REORDENAR_ASIENTOS': {
+      // Se movieron de lugar en la mesa: cambia quiénes son vecinos (Duquesa) y el orden de las listas
+      const todos = e.jugadores.map((j) => j.id);
+      if (a.ids.length !== todos.length || !todos.every((id) => a.ids.includes(id))) fallar('Faltan jugadores en el orden.');
+      a.ids.forEach((id, i) => (jug(e, id).asiento = i));
+      e.log.push(`Nuevo orden en la mesa: ${a.ids.map((id) => jug(e, id).nombre).join(', ')}.`);
+      break;
+    }
+
     case 'TERMINAR_DIA': {
       if (e.fase !== 'DIA') fallar('No es de día.');
       const p = previaFinDeDia(e);

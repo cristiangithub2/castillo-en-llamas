@@ -137,7 +137,7 @@ export function vistaPublica(e: Partida): VistaPublica {
     fase: e.fase,
     numeroNoche: e.numeroNoche,
     numeroDia: e.numeroDia,
-    jugadores: e.jugadores.map((j) => ({ id: j.id, nombre: j.nombre, vivo: j.vivo, fantasma: !j.vivo && j.votoFantasma })),
+    jugadores: [...e.jugadores].sort((a, b) => a.asiento - b.asiento).map((j) => ({ id: j.id, nombre: j.nombre, vivo: j.vivo, fantasma: !j.vivo && j.votoFantasma })),
     resumen: e.fase === 'AMANECER' || e.fase === 'ATARDECER' ? (e.resumen?.texto ?? null) : null,
     dia:
       e.fase === 'DIA' && d

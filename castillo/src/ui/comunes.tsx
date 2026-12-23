@@ -60,7 +60,7 @@ export function GrillaJugadores(props: {
   };
   return (
     <div className="grilla">
-      {props.jugadores.map((j) => (
+      {[...props.jugadores].sort((a, b) => a.asiento - b.asiento).map((j) => (
         <button
           type="button"
           key={j.id}

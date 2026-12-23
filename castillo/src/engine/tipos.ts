@@ -150,7 +150,8 @@ export type Accion =
   | { t: 'CERRAR_NOMINACION'; nominacionId: string }
   | { t: 'EJECUTAR_MANUAL'; jugadorId: string; comoVotacion: boolean; nominadorId?: string | null }
   | { t: 'SUPERVIVIENTE_ELIMINA'; jugadorId: string; objetivo: string }
-  | { t: 'TERMINAR_DIA' };
+  | { t: 'TERMINAR_DIA' }
+  | { t: 'REORDENAR_ASIENTOS'; ids: string[] };
 
 export interface DatosNuevaPartida {
   nombres: string[]; // en orden de la mesa

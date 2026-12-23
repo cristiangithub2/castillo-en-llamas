@@ -1,5 +1,6 @@
 import { ROLES, cartaDe } from '../engine/roles';
 import { TEXTO_CAUSA, type Accion, type Partida } from '../engine/tipos';
+import { useState } from 'react';
 import { BotonMantener, COLOR_PALO, PanelMuertes, nombre } from './comunes';
 
 type Props = { e: Partida; d: (a: Accion) => void };
@@ -110,7 +111,33 @@ function TablaRoles({ e }: { e: Partida }) {
   );
 }
 
-export function Grimorio({ e, onCerrar, onNueva }: { e: Partida; onCerrar: () => void; onNueva: () => void }) {
+/** Reordenar la mesa si la gente se cambió de lugar. Cada flecha se aplica al toque (y se puede deshacer). */
+function LugaresMesa({ e, d }: { e: Partida; d: (a: Accion) => void }) {
+  const mesa = [...e.jugadores].sort((a, b) => a.asiento - b.asiento);
+  const mover = (i: number, paso: number) => {
+    const k = i + paso;
+    if (k < 0 || k >= mesa.length) return;
+    const ids = mesa.map((j) => j.id);
+    [ids[i], ids[k]] = [ids[k], ids[i]];
+    d({ t: 'REORDENAR_ASIENTOS', ids });
+  };
+  return (
+    <div className="lista">
+      <p className="suave chico">En el orden en que están sentados, dando la vuelta a la mesa. El primero y el último quedan al lado.</p>
+      {mesa.map((j, i) => (
+        <div key={j.id} className="renglon" style={{ gap: 6 }}>
+          <span className="suave chico" style={{ width: 22 }}>{i + 1}</span>
+          <span className="nom" style={{ flex: 1, color: j.vivo ? undefined : '#8f857c' }}>{j.nombre}{j.vivo ? '' : ' (muerto)'}</span>
+          <button className="btn chico fantasma" aria-label={`Subir a ${j.nombre}`} disabled={i === 0} onClick={() => mover(i, -1)}>↑</button>
+          <button className="btn chico fantasma" aria-label={`Bajar a ${j.nombre}`} disabled={i === mesa.length - 1} onClick={() => mover(i, 1)}>↓</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Grimorio({ e, d, onCerrar, onNueva }: { e: Partida; d: (a: Accion) => void; onCerrar: () => void; onNueva: () => void }) {
+  const [lugares, setLugares] = useState(false);
   return (
     <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Grimorio del Dios">
       <div className="modal">
@@ -122,6 +149,8 @@ export function Grimorio({ e, onCerrar, onNueva }: { e: Partida; onCerrar: () =>
           <p className="suave chico">Todo lo que solo sabe el Dios. Ordenado por número de noche.</p>
           <TablaRoles e={e} />
           {e.vengadorActivo && <div className="alerta">El Vengador murió de día: la próxima noche los asesinos eligen 2 víctimas.</div>}
+          <button className="btn" onClick={() => setLugares(!lugares)}>{lugares ? 'Listo, cerrar lugares' : 'Cambiar lugares en la mesa'}</button>
+          {lugares && <LugaresMesa e={e} d={d} />}
           <h2>Registro</h2>
           <div className="lista chico suave">
             {[...e.log].reverse().map((l, i) => (
