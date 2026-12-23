@@ -32,6 +32,11 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
     red.alDesconectar(`${base}/lobby/${p.jid}/conectado`, false);
   }, [base, p.jid]);
 
+  const salir = () => {
+    const empezada = pub && pub.fase !== 'LOBBY' && pub.fase !== 'FIN';
+    if (empezada && !window.confirm('¿Salir de la partida? Podés volver a entrar con el mismo código.')) return;
+    p.onSalir();
+  };
   const enviar = (a: AccionJugador) => red.push(`${base}/acciones`, JSON.stringify(a));
   const fase = pub?.fase ?? 'LOBBY';
 
@@ -70,7 +75,7 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
         </div>
         <div className="pie">
           {botonRoles}
-          <button className="btn fantasma" onClick={p.onSalir}>Salir de la sala</button>
+          <button className="btn fantasma" onClick={salir}>Salir de la sala</button>
         </div>
       </div>
     );
@@ -99,7 +104,7 @@ export function Jugador(p: { codigo: string; jid: string; nombre: string; onSali
           ))}
         </div>
         <div className="pie">
-          <button className="btn fantasma" onClick={p.onSalir}>Salir de la sala</button>
+          <button className="btn fantasma" onClick={salir}>Salir de la sala</button>
         </div>
       </div>
     );

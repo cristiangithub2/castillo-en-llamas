@@ -131,6 +131,36 @@ describe('noche', () => {
     if (info.tipo === 'JUGADORES') expect([...info.ids].sort()).toEqual(['j4', 'j5']);
   });
 
+  it('el Dios marca directamente a la víctima de los asesinos (puede ser un asesino)', () => {
+    let e = partida(['LIDER', 'TRAMPOSO', 'ADIVINA', 'VIRGEN', 'SANTO', 'REY']);
+    e = aplicar(e, { t: 'INICIAR_NOCHE' });
+    expect('error' in resultadoAsesinos(e)).toBe(true);
+    e = aplicar(e, { t: 'ELEGIR_VICTIMAS', objetivos: ['j2'] });
+    e = aplicar(e, { t: 'CONFIRMAR_ASESINOS' });
+    expect(e.noche!.victimas).toEqual(['j2']);
+  });
+
+  it('el Rey no repite buenos hasta haberlos visto a todos', () => {
+    // 5 buenos además del Rey
+    const roles: RolId[] = ['LIDER', 'TRAMPOSO', 'REY', 'ADIVINA', 'VIRGEN', 'SANTO', 'GUARDIAN', 'ARISTOCRATA'];
+    let e = partida(roles, 3);
+    const rey = idDe(e, 'REY');
+    const buenos = e.jugadores.filter((j) => !['LIDER', 'TRAMPOSO', 'REY'].includes(j.rol)).map((j) => j.id);
+    const vistos: string[][] = [];
+    for (let i = 0; i < 4; i++) {
+      // nadie muere: la víctima es siempre el Santo, que de noche es inmune
+      e = noche(e, idDe(e, 'SANTO'));
+      const info = e.noche!.infos[rey].info;
+      if (info.tipo === 'JUGADORES') vistos.push(info.ids);
+      e = aplicar(e, { t: 'INICIAR_DIA' });
+      e = aplicar(e, { t: 'TERMINAR_DIA' });
+    }
+    // Las primeras 3 noches (6 lugares) cubren a los 5 buenos sin repetir antes de verlos a todos
+    const primeros5 = vistos.flat().slice(0, 5);
+    expect(new Set(primeros5).size).toBe(5);
+    expect([...primeros5].sort()).toEqual([...buenos].sort());
+  });
+
   it('el Cazador muerto de noche dispara la noche siguiente', () => {
     let e = partida(['LIDER', 'CAZADOR', 'ADIVINA', 'VIRGEN', 'SANTO', 'REY', 'DUQUESA']);
     e = noche(e, 'j2');

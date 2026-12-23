@@ -172,6 +172,12 @@ export function conteoSenalamientos(n: EstadoNoche) {
 /** Devuelve las víctimas si el señalamiento está resuelto, o un motivo si no se puede confirmar. */
 export function resultadoAsesinos(e: Partida): { victimas: string[] } | { error: string } {
   const n = e.noche!;
+  const k0 = n.victimasNecesarias;
+  if (n.eleccion) {
+    // El Dios marcó directamente a quién eligieron
+    if (n.eleccion.length < k0) return { error: k0 === 2 ? 'Marcá a las 2 víctimas.' : 'Marcá a la víctima.' };
+    return { victimas: [...n.eleccion] };
+  }
   const asesinos = asesinosVivos(e);
   const faltan = asesinos.filter((a) => (n.senalamientos[a.id] ?? []).length !== n.victimasNecesarias);
   if (faltan.length) return { error: `Falta que señale: ${faltan.map((a) => a.nombre).join(', ')}.` };
@@ -424,6 +430,16 @@ export function aplicar(estado: Partida, a: Accion): Partida {
       if (a.objetivos.some((o) => o === as.id || !jug(e, o).vivo)) fallar('Solo se puede señalar a otro jugador vivo.');
       if (a.objetivos.length > n!.victimasNecesarias) fallar(`Cada asesino señala a ${n!.victimasNecesarias}.`);
       n!.senalamientos[as.id] = [...new Set(a.objetivos)];
+      break;
+    }
+
+    case 'ELEGIR_VICTIMAS': {
+      const n = e.noche;
+      if (!n || n.subfase !== 'ASESINOS') fallar('No es el momento de los asesinos.');
+      const objs = [...new Set(a.objetivos)];
+      if (objs.some((o) => !jug(e, o).vivo)) fallar('Solo se puede elegir a un jugador vivo.');
+      if (objs.length > n!.victimasNecesarias) fallar(`Esta noche eligen ${n!.victimasNecesarias}.`);
+      n!.eleccion = objs;
       break;
     }
 

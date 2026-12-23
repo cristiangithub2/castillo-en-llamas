@@ -35,7 +35,7 @@ export function Reglas({ onVolver }: { onVolver: () => void }) {
         <summary>Cómo es una ronda</summary>
         <h3>1 · La noche</h3>
         <ol>
-          <li>Todos cierran los ojos. Primero despiertan <b>los asesinos juntos</b>: cada uno señala a quién quiere matar y muere el más señalado. Si hay empate, tienen que volver a señalar.</li>
+          <li>Todos cierran los ojos. Primero despiertan <b>los asesinos juntos</b>: se ponen de acuerdo en silencio y señalan a quién matan. El Dios marca a esa persona en la app.</li>
           <li>Después el Dios llama por <b>número</b>: “Que abra los ojos el N° 3”. Cada jugador tiene un número secreto que vio junto con su carta.</li>
           <li>El que abre los ojos lee en la pantalla qué tiene que hacer (señalar, asentir o negar) y lo hace en silencio. Si su rol recibe información, se la muestran en pantalla.</li>
           <li>Todos los números se llaman siempre, aunque ese jugador no tenga nada que hacer o esté muerto: así nadie adivina los roles por cómo se mueve el Dios.</li>

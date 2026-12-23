@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { aplicar, crearPartida, ErrorDeJuego } from '../engine/motor';
 import type { Accion, DatosNuevaPartida, Partida } from '../engine/tipos';
 import { laRed } from '../red/red';
-import { accionDesdeJugador, crearSala, publicar, rutaSala, unirseASala, type AccionJugador } from '../red/sala';
+import { accionDesdeJugador, crearSala, publicar, rutaSala, salirDeSala, unirseASala, type AccionJugador } from '../red/sala';
 import { leer, guardar } from './almacen';
 import { Preparacion } from './Preparacion';
 import { Inicio } from './Inicio';
@@ -39,7 +39,7 @@ export function App() {
   const [pendiente, setPendiente] = useState<{ nombres: string[]; jids: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [grimorio, setGrimorio] = useState(false);
-  const [menu, setMenu] = useState<Menu>('INICIO');
+  const [menu, setMenu] = useState<Menu>(() => (leer<SesionJugador>('castillo.jugador') ? 'JUGADOR' : 'INICIO'));
   const e = menu ? null : (hist.at(-1) ?? null);
 
   useEffect(() => guardar(CLAVE, hist.length ? hist.slice(-MAX_HISTORIAL) : null), [hist]);
@@ -52,6 +52,14 @@ export function App() {
   }, [error]);
 
   const actual = hist.at(-1) ?? null;
+
+  // El botón/gesto de "atrás" no saca de la app en medio de una partida
+  useEffect(() => {
+    const quedarse = () => window.history.pushState({ castillo: true }, '');
+    quedarse();
+    window.addEventListener('popstate', quedarse);
+    return () => window.removeEventListener('popstate', quedarse);
+  }, []);
 
   // El Dios publica lo que tiene que ver cada celular cada vez que cambia la partida
   useEffect(() => {
@@ -119,6 +127,7 @@ export function App() {
       const red = laRed();
       red.remove(`${rutaSala(sala.codigo)}/publico`);
       red.remove(`${rutaSala(sala.codigo)}/privado`);
+      red.remove(`${rutaSala(sala.codigo)}/jids`);
       setSala({ codigo: sala.codigo, jids: null });
       setMenu('LOBBY');
     } else setMenu('INICIO');
@@ -135,11 +144,11 @@ export function App() {
       setError(err instanceof Error ? err.message : 'No se pudo crear la sala. ¿Hay internet?');
     }
   };
-  const unirse = async (codigo: string, nombre: string) => {
+  const unirse = async (codigo: string, nombre: string, jidElegido?: string) => {
     const c = codigo.toUpperCase().trim();
-    const previo = sesion && sesion.codigo === c && sesion.nombre.toLowerCase() === nombre.trim().toLowerCase() ? sesion.jid : undefined;
-    const jid = await unirseASala(c, nombre, previo);
-    setSesion({ codigo: c, jid, nombre: nombre.trim() });
+    const previo = sesion && sesion.codigo === c ? sesion.jid : undefined;
+    const r = await unirseASala(c, nombre, previo, jidElegido);
+    setSesion({ codigo: c, jid: r.jid, nombre: r.nombre });
     setMenu('JUGADOR');
   };
 
@@ -153,7 +162,7 @@ export function App() {
           jid={sesion.jid}
           nombre={sesion.nombre}
           onSalir={() => {
-            laRed().remove(`${rutaSala(sesion.codigo)}/lobby/${sesion.jid}`);
+            salirDeSala(sesion.codigo, sesion.jid).catch(() => {});
             setSesion(null);
             setMenu('INICIO');
           }}

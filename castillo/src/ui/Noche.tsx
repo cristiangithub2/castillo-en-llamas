@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ROLES, cartaDe } from '../engine/roles';
-import { conteoSenalamientos, resultadoAsesinos } from '../engine/motor';
+import { resultadoAsesinos } from '../engine/motor';
 import { asesinosVivos, jug, tareaDe, vivos, type Tarea } from '../engine/consultas';
 import type { Accion, Info, Jugador, Partida } from '../engine/tipos';
 import { COLOR_PALO, GrillaJugadores, nombre } from './comunes';
@@ -27,10 +27,9 @@ export function Noche({ e, d }: Props) {
 function Asesinos({ e, d }: Props) {
   const n = e.noche!;
   const asesinos = asesinosVivos(e);
-  const [activo, setActivo] = useState(asesinos[0]?.id ?? '');
-  const conteo = conteoSenalamientos(n);
   const res = resultadoAsesinos(e);
   const k = n.victimasNecesarias;
+  const sel = n.eleccion ?? [];
   return (
     <div className="pantalla">
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -40,46 +39,27 @@ function Asesinos({ e, d }: Props) {
       <div>
         <h1 className="grande">Que despierten los asesinos</h1>
         <p className="suave" style={{ marginTop: 8 }}>
-          Tocá a quién señala cada uno. {k === 2 ? 'El Vengador murió: esta noche mueren los 2 más señalados.' : 'Muere el más señalado.'}
+          {k === 2 ? 'El Vengador murió: esta noche eligen a 2. Tocá a los dos que eligieron.' : 'Tocá a quién eligieron.'}
         </p>
       </div>
-      <div className="lista">
+      <div className="panel chico" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
+        <span className="suave">Despiertan:</span>
         {asesinos.map((a) => (
-          <button key={a.id} className={`renglon ${activo === a.id ? 'on' : ''}`} onClick={() => setActivo(a.id)} style={{ minHeight: 56 }}>
-            <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontWeight: 600 }}>{a.nombre}</span>
-              <span style={{ fontSize: 12, color: COLOR_PALO.ESPADAS }}>{ROLES[a.rol].nombre}</span>
-            </span>
-            <span className="nota">señala a</span>
-            <b>{(n.senalamientos[a.id] ?? []).map((id) => nombre(e, id)).join(' y ') || '—'}</b>
-          </button>
+          <span key={a.id}>
+            <b>{a.nombre}</b> <span style={{ color: COLOR_PALO.ESPADAS }}>{ROLES[a.rol].nombre}</span>
+          </span>
         ))}
       </div>
-      {activo && (
-        <>
-          <div className="eti">Objetivo{k === 2 ? 's' : ''} de {nombre(e, activo)}</div>
-          <GrillaJugadores
-            jugadores={vivos(e).filter((j) => j.id !== activo)}
-            seleccion={n.senalamientos[activo] ?? []}
-            max={k}
-            onCambio={(sel) => d({ t: 'SENALAR', asesinoId: activo, objetivos: sel })}
-            nota={(j) => (ROLES[j.rol].bando === 'ASESINOS' ? 'asesino' : '')}
-          />
-        </>
-      )}
-      {conteo.length > 0 && (
-        <div className={'error' in res && res.error.startsWith('Hay empate') ? 'alerta' : 'panel'}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontWeight: 600 }}>
-            {conteo.map((c) => (
-              <span key={c.id}>{nombre(e, c.id)} {c.votos}</span>
-            ))}
-          </div>
-          {'error' in res && <div className="chico" style={{ marginTop: 4 }}>{res.error}</div>}
-        </div>
-      )}
+      <GrillaJugadores
+        jugadores={vivos(e)}
+        seleccion={sel}
+        max={k}
+        onCambio={(s) => d({ t: 'ELEGIR_VICTIMAS', objetivos: s })}
+        nota={(j) => (ROLES[j.rol].bando === 'ASESINOS' ? 'asesino' : '')}
+      />
       <div className="pie">
         <button className="btn primario" disabled={'error' in res} onClick={() => d({ t: 'CONFIRMAR_ASESINOS' })}>
-          Confirmar víctima{k === 2 ? 's' : ''}
+          {sel.length ? `Confirmar: ${sel.map((id) => nombre(e, id)).join(' y ')}` : `Elegí la víctima${k === 2 ? 's' : ''}`}
         </button>
       </div>
     </div>

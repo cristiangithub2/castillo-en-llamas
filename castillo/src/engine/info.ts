@@ -48,8 +48,12 @@ function infoReal(e: Partida, j: Jugador, it: Intencion, rng: Rng): Info {
     case 'DUQUESA':
       return { tipo: 'NUMERO', valor: vecinosVivos(e, j).filter(esAsesino).length };
     case 'REY': {
+      // Primero los buenos que todavía no le mostraron; recién cuando vio a todos, se repiten.
       const buenos = vivosPublicos(e).filter((x) => x.id !== j.id && esBueno(x));
-      return { tipo: 'JUGADORES', ids: mezclar(rng, buenos).slice(0, 2).map((x) => x.id) };
+      const vistos = j.reyMostrados ?? [];
+      const nuevos = mezclar(rng, buenos.filter((x) => !vistos.includes(x.id)));
+      const repetidos = mezclar(rng, buenos.filter((x) => vistos.includes(x.id)));
+      return { tipo: 'JUGADORES', ids: [...nuevos, ...repetidos].slice(0, 2).map((x) => x.id) };
     }
     case 'ENTERRADOR': {
       const roles = (e.noche?.muertes ?? []).filter((m) => m.causa === 'ASESINOS').map((m) => jug(e, m.id).rol);
@@ -92,9 +96,21 @@ function falsear(e: Partida, j: Jugador, real: Info, rng: Rng): Info {
   }
 }
 
+/** Anota a quién le mostraron al Rey. Cuando ya vio a todos los buenos, arranca una vuelta nueva. */
+function anotarMostradosRey(e: Partida, j: Jugador, ids: string[]) {
+  const buenos = vivosPublicos(e).filter((x) => x.id !== j.id && esBueno(x)).map((x) => x.id);
+  const antes = (j.reyMostrados ?? []).filter((id) => buenos.includes(id));
+  const nuevos = ids.filter((id) => !antes.includes(id));
+  const repetidos = ids.filter((id) => antes.includes(id));
+  const vistos = [...antes, ...nuevos];
+  // Si con esto ya vio a todos, la vuelta nueva empieza con los que se repitieron esta noche
+  j.reyMostrados = buenos.every((id) => vistos.includes(id)) ? repetidos : vistos;
+}
+
 export function calcularInfo(e: Partida, j: Jugador, it: Intencion, rng: Rng): InfoEntregada {
   if (e.noche?.bloqueado === j.id) return { info: { tipo: 'NADA' }, alterada: false, bloqueada: true };
   const real = infoReal(e, j, it, rng);
   const alterada = infoAlterada(e, j);
+  if (j.rol === 'REY' && !alterada && real.tipo === 'JUGADORES') anotarMostradosRey(e, j, real.ids);
   return { info: alterada ? falsear(e, j, real, rng) : real, alterada, bloqueada: false };
 }

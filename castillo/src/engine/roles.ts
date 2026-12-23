@@ -55,7 +55,7 @@ export const ROLES: Record<RolId, RolDef> = {
   GUARDIAN: r({ id: 'GUARDIAN', nombre: 'Guardián', palo: 'COPAS', numero: 6, bando: 'PUEBLO', ordenNoche: 4, tipoNoche: 'ACCION', envenenable: true, puedeSerBorracho: false,
     descripcion: 'Cada noche protege a 1 persona de los ataques (puede ser él mismo).', instruccion: 'Pedile que señale a quién protege.' }),
   REY: r({ id: 'REY', nombre: 'Rey', palo: 'OROS', numero: 12, bando: 'PUEBLO', ordenNoche: 11, tipoNoche: 'INFO', envenenable: true, puedeSerBorracho: true,
-    descripcion: 'Cada noche le muestran 2 personas buenas, sin decir sus roles.', instruccion: 'Mostrale la respuesta.' }),
+    descripcion: 'Cada noche le muestran 2 personas buenas, sin decir sus roles. No repite a nadie hasta haberle mostrado a todos los buenos.', instruccion: 'Mostrale la respuesta.' }),
   SUPERVIVIENTE: r({ id: 'SUPERVIVIENTE', nombre: 'Superviviente', palo: 'OROS', numero: 11, bando: 'PUEBLO', ordenNoche: 6, tipoNoche: 'ACCION', envenenable: true, puedeSerBorracho: false,
     descripcion: 'Desde la noche 4, una sola vez: averigua 2 roles y elimina a 1 persona.', instruccion: 'Preguntale si usa su habilidad. Si sí: que señale a 2 para ver y a 1 para eliminar.' }),
   SANTO: r({ id: 'SANTO', nombre: 'Santo', palo: 'OROS', numero: 10, bando: 'PUEBLO', ordenNoche: null, tipoNoche: 'NINGUNA', envenenable: false, puedeSerBorracho: false,

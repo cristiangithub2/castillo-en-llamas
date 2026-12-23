@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ElegirJugador } from '../red/sala';
 
 function Escudo() {
   return (
@@ -21,7 +22,7 @@ export function Inicio(p: {
   onVolverASala: () => void;
   onCrearSala: () => Promise<void>;
   onSoloDios: () => void;
-  onUnirse: (codigo: string, nombre: string) => Promise<void>;
+  onUnirse: (codigo: string, nombre: string, jidElegido?: string) => Promise<void>;
   onReglas: () => void;
 }) {
   const [vista, setVista] = useState<'MENU' | 'DIOS' | 'UNIRSE'>('MENU');
@@ -29,6 +30,7 @@ export function Inicio(p: {
   const [nombre, setNombre] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [candidatos, setCandidatos] = useState<ElegirJugador['candidatos'] | null>(null);
 
   if (vista === 'DIOS') {
     return (
@@ -68,10 +70,12 @@ export function Inicio(p: {
           ev.preventDefault();
           if (!listo) return;
           setError(null);
+          setCandidatos(null);
           setCargando(true);
           try {
             await p.onUnirse(codigo, nombre);
           } catch (err) {
+            if (err instanceof ElegirJugador) setCandidatos(err.candidatos);
             setError(err instanceof Error ? err.message : 'No se pudo entrar. ¿Hay internet?');
           }
           setCargando(false);
@@ -91,6 +95,7 @@ export function Inicio(p: {
             onChange={(ev) => {
               setCodigo(ev.target.value.toUpperCase());
               setError(null);
+              setCandidatos(null);
             }}
             placeholder="ABCD"
           />
@@ -100,6 +105,31 @@ export function Inicio(p: {
           <input id="nombre" className="input" style={{ marginTop: 6 }} maxLength={20} value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder="Cómo te conocen en la mesa" />
         </label>
         {error && <div className="alerta">{error}</div>}
+        {candidatos && (
+          <div className="lista">
+            {candidatos.map((c) => (
+              <button
+                key={c.jid}
+                type="button"
+                className="renglon"
+                style={{ minHeight: 56 }}
+                disabled={cargando}
+                onClick={async () => {
+                  setCargando(true);
+                  try {
+                    await p.onUnirse(codigo, c.nombre, c.jid);
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : 'No se pudo entrar. ¿Hay internet?');
+                  }
+                  setCargando(false);
+                }}
+              >
+                <span className="nom" style={{ flex: 1, textAlign: 'left' }}>{c.nombre}</span>
+                <span className="nota">{c.conectado ? 'conectado' : 'desconectado'}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="pie">
           <button className="btn primario" type="submit" disabled={!listo || cargando}>{cargando ? 'Entrando…' : 'Entrar'}</button>
           <button className="btn fantasma" type="button" onClick={() => setVista('MENU')}>Volver</button>

@@ -71,17 +71,54 @@ export async function crearSala(): Promise<string> {
 
 export const idNuevo = (pre: string) => `${pre}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export async function unirseASala(codigo: string, nombre: string, jidPrevio?: string): Promise<string> {
+/** La partida ya empezó y no se sabe quién es: hay que elegir de la lista. */
+export class ElegirJugador extends Error {
+  constructor(public candidatos: { jid: string; nombre: string; conectado: boolean }[]) {
+    super('La partida ya empezó. Tocá tu nombre para volver a tu lugar.');
+  }
+}
+
+const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Entra a la sala y devuelve el jid y el nombre con el que quedó.
+ * Si la partida ya empezó, solo se puede volver a un lugar de la partida (nunca se crea uno nuevo):
+ * por el celular de antes, por el nombre, o eligiendo de la lista (`jidElegido`).
+ */
+export async function unirseASala(codigo: string, nombre: string, jidPrevio?: string, jidElegido?: string): Promise<{ jid: string; nombre: string }> {
   const red = laRed();
   const c = codigo.toUpperCase().trim();
   if (!(await red.get(`${rutaSala(c)}/creada`))) throw new Error('No existe una sala con ese código.');
-  // Si ya hay alguien con ese nombre y celular (por ejemplo, se le cerró la app), vuelve a ser él
   const lobby = ((await red.get(`${rutaSala(c)}/lobby`)) ?? {}) as Record<string, JugadorLobby>;
-  const mismoNombre = Object.entries(lobby).find(([, j]) => !j.sinCelular && j.nombre.trim().toLowerCase() === nombre.trim().toLowerCase());
-  const jid = jidPrevio ?? mismoNombre?.[0] ?? idNuevo('p');
+  const jidsTxt = (await red.get(`${rutaSala(c)}/jids`)) as string | null;
+  const enPartida = jidsTxt ? ((JSON.parse(jidsTxt) as (string | null)[]).filter((x): x is string => !!x && x.startsWith('p'))) : null;
+
+  let jid: string;
+  if (enPartida) {
+    // Partida empezada: volver al mismo lugar
+    const porNombre = enPartida.find((id) => lobby[id] && igual(lobby[id].nombre, nombre));
+    const elegido = [jidElegido, jidPrevio, porNombre].find((id) => id && enPartida.includes(id));
+    if (!elegido) {
+      throw new ElegirJugador(enPartida.map((id) => ({ jid: id, nombre: lobby[id]?.nombre ?? '?', conectado: !!lobby[id]?.conectado })));
+    }
+    jid = elegido;
+    nombre = lobby[jid]?.nombre ?? nombre;
+  } else {
+    // Todavía en la sala de espera: si ya hay alguien con ese nombre y celular, vuelve a ser él
+    const mismoNombre = Object.entries(lobby).find(([, j]) => !j.sinCelular && igual(j.nombre, nombre));
+    jid = jidPrevio ?? mismoNombre?.[0] ?? idNuevo('p');
+  }
   await red.update(`${rutaSala(c)}/lobby/${jid}`, { nombre: nombre.trim(), conectado: true });
   red.alDesconectar(`${rutaSala(c)}/lobby/${jid}/conectado`, false);
-  return jid;
+  return { jid, nombre: nombre.trim() };
+}
+
+/** Salir: antes de empezar se borra de la sala; con la partida empezada solo queda desconectado (puede volver). */
+export async function salirDeSala(codigo: string, jid: string) {
+  const red = laRed();
+  const empezada = !!(await red.get(`${rutaSala(codigo)}/jids`));
+  if (empezada) await red.update(`${rutaSala(codigo)}/lobby/${jid}`, { conectado: false });
+  else await red.remove(`${rutaSala(codigo)}/lobby/${jid}`);
 }
 
 const NOMBRE_GANADOR: Record<string, string> = {

@@ -35,6 +35,7 @@ export interface Jugador {
   supervivienteUsado: boolean;
   objetivos: string[]; // Cazarrecompensas
   objetivosCumplidos: string[];
+  reyMostrados?: string[]; // Rey: buenos que ya le mostraron en esta vuelta (no se repiten hasta mostrar a todos)
 }
 
 export interface Intencion {
@@ -63,6 +64,7 @@ export interface EstadoNoche {
   subfase: 'ASESINOS' | 'LLAMADAS' | 'FIN';
   victimasNecesarias: number;
   senalamientos: Record<string, string[]>;
+  eleccion?: string[]; // víctima(s) que marcó el Dios directamente
   victimas: string[];
   orden: string[]; // jugadorIds por número de noche
   vivosAlInicio: string[]; // quien muere esta noche sigue actuando hasta el amanecer
@@ -137,6 +139,7 @@ export interface Partida {
 export type Accion =
   | { t: 'INICIAR_NOCHE' }
   | { t: 'SENALAR'; asesinoId: string; objetivos: string[] }
+  | { t: 'ELEGIR_VICTIMAS'; objetivos: string[] }
   | { t: 'CONFIRMAR_ASESINOS' }
   | { t: 'REGISTRAR'; jugadorId: string; intencion: Intencion; avanzar?: boolean }
   | { t: 'SIGUIENTE' }
