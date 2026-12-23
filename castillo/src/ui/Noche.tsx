@@ -75,9 +75,28 @@ function Llamada({ e, d }: Props) {
   const [sel, setSel] = useState<string[]>([]);
   const [matar, setMatar] = useState<string[]>([]);
   const [mostrando, setMostrando] = useState<null | 'INSTRUCCION' | 'RESULTADO'>(null);
+  // Qué consigna ya vio el jugador (el Superviviente tiene dos: ver y eliminar)
+  const [vistas, setVistas] = useState<string[]>([]);
   const esInfo = def.tipoNoche === 'INFO' || j.rol === 'SUPERVIVIENTE';
   const intencion = n.intenciones[j.id];
   const supervFaltaEliminar = j.rol === 'SUPERVIVIENTE' && !!info && !!intencion && !intencion.noUsa && !intencion.matar;
+  const etapa = supervFaltaEliminar ? 'ELIMINAR' : 'PRIMERA';
+  const yaVio = vistas.includes(etapa);
+  const mostrarConsigna = () => {
+    setVistas((v) => [...v, etapa]);
+    setMostrando('INSTRUCCION');
+  };
+  /** Antes de mostrarla: el botón grande y naranja. Después: chico, y el destacado pasa a ser Confirmar. */
+  const botonConsigna = (texto: string) =>
+    yaVio ? (
+      <button className="btn fantasma chico" style={{ alignSelf: 'center' }} onClick={mostrarConsigna}>Volver a mostrar la consigna</button>
+    ) : (
+      <button className="btn primario btn-consigna" onClick={mostrarConsigna}>
+        <IconoGirar />
+        {texto}
+      </button>
+    );
+  const principal = (extra = '') => `btn ${yaVio ? 'primario' : ''} ${extra}`.trim();
   const registrar = (intencion: { objetivos: string[]; si?: boolean; matar?: string | null; noUsa?: boolean }) => {
     const avanzar = !esInfo || !!intencion.noUsa;
     d({ t: 'REGISTRAR', jugadorId: j.id, intencion, avanzar });
@@ -151,11 +170,11 @@ function Llamada({ e, d }: Props) {
     cuerpo = (
       <>
         <div className="panel chico">Ya vio los 2 roles ({info!.bloqueada ? 'estaba bloqueado: no vio nada ni elimina' : info!.alterada ? 'le mostraste información FALSA' : 'información real'}).</div>
-        <button className="btn" onClick={() => setMostrando('INSTRUCCION')}>3 · Mostrarle la consigna para eliminar</button>
-        <div className="suave chico">4 · Tocá a quién señaló para eliminar</div>
+        {botonConsigna('Mostrarle la consigna para eliminar')}
+        <div className="suave chico">Después tocá a quién señaló para eliminar</div>
         <GrillaJugadores jugadores={candidatos} seleccion={matar} max={1} onCambio={setMatar} deshabilitado={deshabilitar(t)} />
         <div className="pie">
-          <button className="btn primario" disabled={matar.length !== 1} onClick={() => d({ t: 'SUPERVIVIENTE_ELIMINA', jugadorId: j.id, objetivo: matar[0] })}>Confirmar</button>
+          <button className={principal()} disabled={matar.length !== 1} onClick={() => d({ t: 'SUPERVIVIENTE_ELIMINA', jugadorId: j.id, objetivo: matar[0] })}>Confirmar</button>
           <button className="btn fantasma chico" onClick={() => setMostrando('RESULTADO')}>Volver a mostrarle los roles</button>
         </div>
       </>
@@ -203,9 +222,9 @@ function Llamada({ e, d }: Props) {
   } else if (tarea.tipo === 'SI_NO') {
     cuerpo = (
       <div className="pie">
-        <button className="btn" onClick={() => setMostrando('INSTRUCCION')}>1 · Mostrarle la consigna</button>
-        <div className="suave chico">2 · Cargá lo que respondió:</div>
-        <button className="btn primario" onClick={() => registrar({ objetivos: [], si: true })}>Asintió: usa la perforación</button>
+        {botonConsigna('Mostrarle la consigna')}
+        <div className="suave chico">Después cargá lo que respondió:</div>
+        <button className={principal()} onClick={() => registrar({ objetivos: [], si: true })}>Asintió: usa la perforación</button>
         <button className="btn" onClick={() => registrar({ objetivos: [], si: false })}>Negó</button>
       </div>
     );
@@ -218,11 +237,11 @@ function Llamada({ e, d }: Props) {
   } else if (tarea.tipo === 'ELEGIR') {
     cuerpo = (
       <>
-        <button className="btn" onClick={() => setMostrando('INSTRUCCION')}>1 · Mostrarle la consigna</button>
-        <div className="suave chico">2 · Tocá a quién señaló ({sel.length} de {tarea.cantidad})</div>
+        {botonConsigna('Mostrarle la consigna')}
+        <div className="suave chico">Después tocá a quién señaló ({sel.length} de {tarea.cantidad})</div>
         <GrillaJugadores jugadores={candidatos} seleccion={sel} max={tarea.cantidad} onCambio={setSel} deshabilitado={deshabilitar(tarea)} />
         <div className="pie">
-          <button className="btn primario" disabled={sel.length !== tarea.cantidad} onClick={() => registrar({ objetivos: sel })}>Confirmar</button>
+          <button className={principal()} disabled={sel.length !== tarea.cantidad} onClick={() => registrar({ objetivos: sel })}>Confirmar</button>
           {tarea.permiteNadie && <button className="btn" onClick={() => registrar({ objetivos: [], noUsa: true })}>No señaló a nadie</button>}
         </div>
       </>
@@ -231,11 +250,11 @@ function Llamada({ e, d }: Props) {
     const t = { soloVivos: true, permiteSiMismo: false };
     cuerpo = (
       <>
-        <button className="btn" onClick={() => setMostrando('INSTRUCCION')}>1 · Mostrarle la consigna</button>
-        <div className="suave chico">2 · Tocá a quiénes señaló para ver su rol ({sel.length} de 2)</div>
+        {botonConsigna('Mostrarle la consigna')}
+        <div className="suave chico">Después tocá a quiénes señaló para ver su rol ({sel.length} de 2)</div>
         <GrillaJugadores jugadores={candidatos} seleccion={sel} max={2} onCambio={setSel} deshabilitado={deshabilitar(t)} />
         <div className="pie">
-          <button className="btn primario" disabled={sel.length !== 2} onClick={() => registrar({ objetivos: sel })}>Confirmar y mostrarle los roles</button>
+          <button className={principal()} disabled={sel.length !== 2} onClick={() => registrar({ objetivos: sel })}>Confirmar y mostrarle los roles</button>
           <button className="btn" onClick={() => registrar({ objetivos: [], noUsa: true })}>Negó: no la usa todavía</button>
         </div>
       </>
@@ -272,6 +291,18 @@ function Llamada({ e, d }: Props) {
         </button>
       )}
     </div>
+  );
+}
+
+/** Celular que gira: avisa que la pantalla se pone en horizontal para mostrársela al jugador. */
+function IconoGirar() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="7" y="2.5" width="10" height="17" rx="2" />
+      <path d="M11 16.5h2" />
+      <path d="M20 9a8 8 0 0 1 0 6" />
+      <path d="M20 15l1.6-.6M20 15l-.4 1.7" />
+    </svg>
   );
 }
 

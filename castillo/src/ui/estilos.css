@@ -141,7 +141,7 @@ table.grimorio th { font-size: 11px; color: var(--suave); font-weight: 500; text
 .girada-accion { font-family: Cinzel, serif; font-size: clamp(48px, 15vmin, 96px); font-weight: 700; line-height: 1; color: var(--brasa); }
 .girada-grande { font-family: Cinzel, serif; font-size: clamp(64px, 22vmin, 110px); font-weight: 700; line-height: 1; color: var(--brasa); }
 .girada-texto { font-family: Cinzel, serif; font-size: clamp(18px, 5.5vmin, 28px); font-weight: 700; line-height: 1.25; max-width: 92%; overflow-wrap: anywhere; }
-.girada-sub { font-size: clamp(13px, 3.8vmin, 16px); color: var(--suave); max-width: 90%; }
+.girada-sub { font-size: clamp(15px, 4.6vmin, 20px); color: var(--suave); max-width: 90%; }
 @media (orientation: landscape) { .girada { width: 100vw; height: 100vh; transform: translate(-50%, -50%); } }
 
 /* Estado del voto fantasma en el Grimorio */
@@ -187,3 +187,6 @@ table.grimorio th { font-size: 11px; color: var(--suave); font-weight: 500; text
 .guia-roles details[open] { padding-bottom: 12px; }
 .guia-roles p { margin: 0 0 6px; }
 .guia-roles ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.4; }
+
+/* Botón principal de la llamada nocturna: mostrarle la consigna al jugador */
+.btn-consigna { min-height: 76px; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
